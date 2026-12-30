@@ -1,0 +1,12 @@
+{
+  "incident_id": "INC-001",
+  "service": "orders-service",
+  "environment": "production",
+  "severity": "critical",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "version": "1.1.0",
+  "symptoms": [
+    "HTTP 500 spike after deploy"
+  ],
+  "expected_root_cause": "Bad deployment 1.1.0"
+}

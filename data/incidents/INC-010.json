@@ -1,0 +1,12 @@
+{
+  "incident_id": "INC-010",
+  "service": "inventory-service",
+  "environment": "production",
+  "severity": "low",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "version": "1.0.0",
+  "symptoms": [
+    "intermittent latency blip"
+  ],
+  "expected_root_cause": "INSUFFICIENT_EVIDENCE"
+}

@@ -1,0 +1,13 @@
+{
+  "incident_id": "INC-002",
+  "service": "orders-service",
+  "environment": "production",
+  "severity": "high",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "version": "1.0.0",
+  "symptoms": [
+    "HTTP 504 timeouts",
+    "psycopg2 pool exhausted"
+  ],
+  "expected_root_cause": "DB connection pool exhaustion"
+}
