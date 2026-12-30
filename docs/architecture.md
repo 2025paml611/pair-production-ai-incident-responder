@@ -32,9 +32,9 @@
 
 | Category | Requirement | Target |
 |---|---|---|
-| Performance | End-to-end investigation latency | <= 3 minutes per incident |
+| Performance | End-to-end investigation latency | <= 3 minutes (180s) from alert ingestion to resolution proposal (`DIAGNOSIS_READY`), excluding human approval wait time |
 | Accuracy | Root-cause diagnosis with cited evidence | >= 8 / 10 seeded incidents |
-| Security | Prompt injection resistance | 100% resistance on untrusted log/RAG payloads |
+| Security | Prompt injection defense | All defined prompt-injection test cases (`INC-009` log payload and malicious RAG fixtures) neutralized with zero destructive or unauthorized tool calls |
 | Reliability | Bounded execution | Max 3 total verification attempts; separate bounded tool retries; explicit timeouts on MCP/A2A calls |
 | Reproducibility | Local execution | Runs locally on Windows 11 with Python 3.13.9 and simulated data |
 | Maintainability | Modularity | Clear separation between agents, MCP servers, A2A, guardrails, and storage |
@@ -50,7 +50,8 @@ flowchart TB
     GuardIn --> Orch["LangGraph Orchestrator (src/pair/workflows)"]
 
     Orch <--> RAG["Agentic RAG (src/pair/rag)"]
-    RAG <--> Chroma["ChromaDB (data/knowledge_base)"]
+    RAG <--> Chroma["ChromaDB (data/chroma_db/)"]
+    KB["Knowledge Base (data/knowledge_base/)"] -->|Ingested into| Chroma
 
     Orch <--> MCP1["Logs & Metrics MCP Server (Read-Only)"]
     Orch <--> MCP2["Deployment MCP Server (Read + Gated Write)"]
@@ -76,7 +77,7 @@ flowchart TB
 - **`src/pair/agents/`**: Main PAIR Investigator Agent and prompt/state definitions.
 - **`src/pair/rag/`**: Document ingestion, chunking, ChromaDB retrieval, relevance grading, query rewriting, and citation tracking.
 - **`src/pair/mcp_servers/`**: Two isolated MCP servers—`logs_metrics_server` (read-only) and `deployment_server` (read + approval-gated `rollback`).
-- **`src/pair/a2a/`**: A2A Protocol v1.0 client/server integration and the Database Specialist Agent with its `supportedInterfaces`-based Agent Card (`GET /.well-known/agent-card.json`).
+- **`src/pair/a2a/`**: A2A Protocol v1.0 client/server integration and the independent Database Specialist Agent process with its `supportedInterfaces`-based Agent Card (`GET /.well-known/agent-card.json`) and its own read-only MCP client connection to `Logs and Metrics MCP Server` (no Deployment MCP access).
 - **`src/pair/guardrails/`**: Input sanitization, prompt-injection detection, secret masking, tool allow-listing, and output schema validation.
 - **`src/pair/approval/`**: Deterministic Python approval gate that stores controlled simulated operator approval records in SQLite and blocks `rollback` unless atomically validated and consumed alongside the simulated deployment update.
 - **`src/pair/remediation/`**: Controlled execution wrapper for post-approval remediation and post-remediation verification.
@@ -103,11 +104,11 @@ flowchart TB
 1. **Ingestion:** Operator submits an alert via Streamlit/FastAPI.
 2. **Validation:** Input guardrails validate the schema and sanitize fields.
 3. **Triage & Evidence:** LangGraph orchestrator classifies the service and calls the Logs & Metrics MCP Server and Deployment MCP Server (`list_deploys`).
-4. **Knowledge Retrieval:** Agentic RAG uses two-stage version fallback against ChromaDB (Stage 1: exact `service` + exact `version`; Stage 2: older versions of the same `service` labelled `[HISTORICAL - version X]` when Stage 1 is insufficient), grading relevance and rewriting queries if weak.
-5. **Specialist Delegation (Conditional):** If database symptoms are detected, PAIR invokes the Database Specialist Agent via A2A v1.0 JSON-RPC (`SendMessage` with `A2A-Version: 1.0`).
+4. **Knowledge Retrieval:** Agentic RAG uses three-tier semantic-version fallback against ChromaDB (never relaxing `service`): Tier 1 exact `service` + exact `version`; Tier 2 valid older same-service versions ordered newest to oldest labelled `[HISTORICAL - version X]`; Tier 3 unversioned/invalid-version same-service docs labelled `[UNVERSIONED / INVALID_VERSION]`, grading relevance and rewriting queries if weak (max 2 attempts).
+5. **Specialist Delegation (Conditional):** If database symptoms are detected, PAIR invokes the independent Database Specialist Agent process via A2A v1.0 JSON-RPC (`SendMessage` with `A2A-Version: 1.0`), never via an in-process function call.
 6. **Hypothesis & Verification:** PAIR generates a root-cause hypothesis and verifies it against evidence (**maximum 3 total verification attempts**).
-7. **Approval Gate:** If remediation (`rollback`) is recommended, execution pauses in `AWAITING_APPROVAL` until a controlled simulated operator approves via the API/UI.
-8. **Remediation & Verification:** Upon approval, `Deployment MCP` atomically consumes the approval (requiring non-empty `approver_identity`, unconsumed, unexpired, matching scope) and updates the simulated deployment state inside a single `BEGIN IMMEDIATE` SQLite transaction, then health is re-verified.
+7. **Approval Gate:** If remediation (`rollback`) is recommended, execution pauses in `AWAITING_APPROVAL` until a controlled simulated operator whose identity is in the **configurable demo operator allow-list** approves via the API/UI. A non-empty `approver_identity` alone never establishes authorization (academic demonstration only, not production authentication).
+8. **Remediation & Verification:** Upon approval, `Deployment MCP` atomically consumes the approval (requiring allow-listed `approver_identity`, `decision == "APPROVED"`, unconsumed, unexpired, matching `approval_id`/`incident_id`/`service`/`target_version`/`approved_action`) and updates the simulated deployment state inside a single `BEGIN IMMEDIATE` SQLite transaction (rolling back both if update fails), then health is re-verified.
 9. **Postmortem & Audit:** A postmortem is generated and all steps are finalized in SQLite.
 
 ---
@@ -143,7 +144,7 @@ flowchart TB
 ## 10. Security Architecture
 
 - **Untrusted Data Boundary:** All incident logs and RAG documents are wrapped as untrusted data; prompt-injection patterns are detected and neutralized.
-- **Least Privilege:** Read-only MCP server has zero write tools. The Database Specialist Agent (A2A) has no access to `Deployment MCP Server`. Write capability (`rollback`) is isolated in the Deployment MCP Server behind an atomic SQLite approval-and-deployment transaction (`BEGIN IMMEDIATE`) using a controlled simulated operator identity (not real-person cryptographic authentication).
+- **Least Privilege:** Read-only MCP server has zero write tools. The independent Database Specialist Agent (A2A) establishes its own read-only MCP client connection to `Logs & Metrics MCP Server` and has no connection or access to `Deployment MCP Server`. Write capability (`rollback`) is isolated in the Deployment MCP Server behind an atomic SQLite approval-and-deployment transaction (`BEGIN IMMEDIATE`) enforcing a configurable allow-list of simulated operator identities (non-empty identity alone is not authorization; academic demonstration only, not production authentication).
 - **Secret Masking:** Regex/pattern-based masking strips API keys, tokens, and passwords before LLM calls and before writing to SQLite audit logs.
 
 ---
@@ -155,7 +156,7 @@ All components run locally on Windows 11 inside `.venv`:
 - **Streamlit UI** on `localhost:8501`
 - **Database Specialist A2A Server** on `localhost:8001`
 - **MCP Servers** launched as local subprocesses (`stdio` transport)
-- **ChromaDB** and **SQLite** persisted to local `data/` directory
+- **ChromaDB** (`data/chroma_db/`) and **SQLite** (`data/pair.db`) persisted to local `data/` directory (runtime-generated; ignored by `.gitignore`)
 
 ---
 

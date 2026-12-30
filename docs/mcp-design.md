@@ -40,7 +40,7 @@ Every approval record in SQLite (`approvals` table) contains:
 - `service`
 - `target_version`
 - `approved_action` (`"rollback"`)
-- `approver_identity` (controlled simulated operator identity for local demo; does **not** cryptographically authenticate a real person)
+- `approver_identity` (must belong to a **configurable allow-list** of authorized simulated operator identities for local academic demonstration; a non-empty identity alone never establishes authorization, and this is **not** production authentication)
 - `decision` (`"APPROVED"` | `"REJECTED"`)
 - `approval_timestamp` (ISO-8601 UTC)
 - `expiry_timestamp` (ISO-8601 UTC)
@@ -67,6 +67,6 @@ To prevent inconsistent state or concurrent duplicate rollbacks:
      AND consumed = 0
      AND expiry_timestamp > ?;
    ```
-3. **Validation Gate:** If `rowcount != 1`, the server executes `ROLLBACK`, returns `APPROVAL_REQUIRED_OR_INVALID`, and logs a security event. Records with a missing or empty `approver_identity`, wrong `incident_id`/`service`/`target_version`, expired timestamp, or already-consumed status are always rejected.
+3. **Validation Gate:** Prior to committing, `approver_identity` is verified against the configured authorized demo operator allow-list (non-empty alone is insufficient). If the identity is missing, empty, or not in the allow-list — or if `rowcount != 1` (wrong `approval_id`/`incident_id`/`service`/`target_version`/`approved_action`, `decision != 'APPROVED'`, expired timestamp, or already consumed) — the server executes `ROLLBACK`, returns `APPROVAL_REQUIRED_OR_INVALID`, and logs a security event.
 4. **Commit or Roll Back Together:** Only when `rowcount == 1` does the server update the simulated `deployments` row to `target_version`. If the deployment update fails for any reason, the entire transaction is rolled back (`ROLLBACK`) so `approvals.consumed` is not left in an inconsistent state. Only on full success does it `COMMIT`.
 5. **Concurrency Protection:** `BEGIN IMMEDIATE` acquires a write lock up front in SQLite, preventing concurrent duplicate `rollback` requests from passing validation simultaneously.

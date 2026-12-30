@@ -75,18 +75,18 @@ Content-Type: application/json
 ```json
 {
   "jsonrpc": "2.0",
-  "id": "req-inc-004-db",
+  "id": "req-inc-002-db",
   "method": "SendMessage",
   "params": {
     "message": {
       "messageId": "msg-550e8400-e29b-41d4-a716-446655440001",
-      "contextId": "ctx-inc-004",
+      "contextId": "ctx-inc-002",
       "role": "ROLE_USER",
       "parts": [
         {
           "mediaType": "application/json",
           "data": {
-            "incident_id": "INC-004",
+            "incident_id": "INC-002",
             "service": "orders-service",
             "time_window": {
               "start": "2026-12-29T10:00:00Z",
@@ -107,17 +107,17 @@ Content-Type: application/json
 ```json
 {
   "jsonrpc": "2.0",
-  "id": "req-inc-004-db",
+  "id": "req-inc-002-db",
   "result": {
     "task": {
-      "id": "task-inc-004-db",
-      "contextId": "ctx-inc-004",
+      "id": "task-inc-002-db",
+      "contextId": "ctx-inc-002",
       "status": {
         "state": "TASK_STATE_COMPLETED"
       },
       "artifacts": [
         {
-          "artifactId": "db-findings-inc-004",
+          "artifactId": "db-findings-inc-002",
           "parts": [
             {
               "mediaType": "application/json",
@@ -146,10 +146,10 @@ If the task exceeds its 30-second timeout, PAIR sends `CancelTask`:
 ```json
 {
   "jsonrpc": "2.0",
-  "id": "req-cancel-inc-004-db",
+  "id": "req-cancel-inc-002-db",
   "method": "CancelTask",
   "params": {
-    "id": "task-inc-004-db"
+    "id": "task-inc-002-db"
   }
 }
 ```
@@ -160,4 +160,7 @@ If the task exceeds its 30-second timeout, PAIR sends `CancelTask`:
 
 - **Timeout:** **30 seconds** per A2A task. If exceeded, PAIR issues `CancelTask`, logs `A2A_TIMEOUT` to SQLite, and continues with available evidence.
 - **Error Handling:** If the specialist is unreachable, returns a JSON-RPC error object, or returns `status.state` of `TASK_STATE_FAILED` / `TASK_STATE_REJECTED`, PAIR logs the error and falls back to general log/metric analysis.
-- **Least Privilege:** The Database Specialist Agent has **read-only** access to telemetry and **no** access to `Deployment MCP Server` or `rollback`.
+- **Independent Process & MCP Client Connectivity:**
+  - The main PAIR orchestrator invokes the specialist strictly via A2A v1.0 JSON-RPC (never via an in-process function call).
+  - Because it runs as an **independent process**, the Database Specialist establishes its **own MCP client connection** to the `Logs and Metrics MCP Server`, managing its own connection configuration, lifecycle (connect/disconnect), timeout, graceful cleanup, and error handling.
+- **Least Privilege:** The Database Specialist Agent has strictly **read-only** access to telemetry tools (`fetch_logs`, `query_metrics`, `get_service_health`) and **no** connection, configuration, or access to `Deployment MCP Server` or `rollback`.

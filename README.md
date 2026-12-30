@@ -1,118 +1,121 @@
-# pair-production-ai-incident-responder
-PAIR (Production AI Incident Responder) is an agentic AI system that investigates production incidents, identifies root causes using logs, metrics and runbooks, and recommends fixes. It leverages Agentic RAG, MCP, A2A and human approval for secure incident resolution and postmortem generation.
+# PAIR – Production AI Incident Responder
 
-## Project Objective
+**PAIR (Production AI Incident Responder)** is an agentic AI system built for the BITS Pilani Agentic AI assignment. It investigates production incidents by correlating telemetry (logs, metrics, and deployment history) with operational knowledge (runbooks, historical postmortems, and service ownership), delegates database investigations to a dedicated A2A 1.0 specialist agent, enforces deterministic human approval before remediation, and produces draft postmortems with a masked SQLite audit trail.
 
-Build a modular, production-grade Agentic AI incident response platform for the BITS Pilani assignment, incorporating structured multi-agent workflows, retrieval-augmented generation (RAG), MCP/A2A integrations, safety guardrails, and comprehensive auditability.
+## Architecture Overview
 
-## Planned Technology Stack
+- **Orchestrator:** Stateful **LangGraph** workflow (`src/pair/workflows/`) with bounded hypothesis verification (max 3 total attempts) and a 180-second proposal SLA (`DIAGNOSIS_READY`).
+- **Agentic RAG:** **ChromaDB** vector store (`data/chroma_db/`) with three-tier semantic-version fallback (exact match, newest-to-oldest historical, unversioned/invalid supporting context), relevance grading, query rewriting, and citation tracking (`src/pair/rag/`).
+- **MCP Tool Separation:** Two independent `stdio` MCP servers (`src/pair/mcp_servers/`):
+  - *Logs & Metrics MCP Server* (strictly read-only).
+  - *Deployment MCP Server* (read-only `list_deploys` + approval-gated `rollback`).
+- **A2A v1.0 Specialist:** Standalone **Database Specialist Agent** (`src/pair/a2a/`) serving its `supportedInterfaces`-based Agent Card at `GET /.well-known/agent-card.json` and maintaining its own read-only MCP client connection to the Logs & Metrics MCP Server (no Deployment MCP access).
+- **Guardrails & Approval:** Four defense-in-depth guardrail boundaries (`src/pair/guardrails/`), secret masking, prompt-injection defense, and an atomic `BEGIN IMMEDIATE` SQLite approval gate (`src/pair/approval/`).
+- **API, UI & Persistence:** **FastAPI** backend (`localhost:8000`), **Streamlit** demo UI (`localhost:8501`), and shared **SQLite** database (`data/pair.db`) for `approvals`, `deployments`, and `audit_logs`.
 
-- **Language:** Python 3.13+
-- **Validation & Configuration:** Pydantic, python-dotenv
-- **Testing:** pytest, pytest-cov
-- **Code Quality:** Ruff (linting & formatting), Mypy (type checking)
-- **Planned Agentic AI Stack:** LangGraph, Gemini SDK, ChromaDB, MCP SDK, A2A SDK (to be added in later phases)
+## Technology Stack
 
-## Prerequisites
+- **Language:** Python 3.13.9
+- **Installed Core & Dev Tools:** `pydantic` (`2.14.4`), `python-dotenv` (`1.2.5`), `pytest` (`9.2.0`), `pytest-cov` (`7.1.0`), `ruff` (`0.17.8`), `mypy` (`2.5.0`)
+- **Planned AI & Platform Stack (Phase 3 verification):** LangGraph, Gemini API (`google-genai`), ChromaDB, MCP Python SDK (`mcp`), A2A Python SDK (`a2a-sdk`), FastAPI, Uvicorn, Streamlit
 
-- Windows 11
-- Python 3.13.9 (Anaconda or standard CPython)
-- Git (Git Bash and/or PowerShell)
+## Documentation
 
-## Python Virtual Environment Setup
+### Master Roadmap & Progress
+- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) — Phase-wise implementation roadmap (Phases 1–12), traceability matrix, and demonstration checklist.
+- [docs/implementation-status.md](docs/implementation-status.md) — Current verified project progress, validation evidence, and next action.
 
-Create an isolated virtual environment named `.venv`:
+### Architecture & Design Documents
+- [docs/architecture.md](docs/architecture.md) — System architecture, functional/non-functional requirements, and diagrams.
+- [docs/agent-workflow.md](docs/agent-workflow.md) — LangGraph state machine, verification loop limits, approval gate, and timeouts.
+- [docs/agentic-rag-design.md](docs/agentic-rag-design.md) — Knowledge sources, chunking, three-tier semver fallback, grading, and citations.
+- [docs/mcp-design.md](docs/mcp-design.md) — Read/write MCP servers and atomic `BEGIN IMMEDIATE` approval transaction.
+- [docs/a2a-design.md](docs/a2a-design.md) — A2A Protocol v1.0 Database Specialist Agent Card and JSON-RPC 2.0 contracts.
+- [docs/guardrails-security.md](docs/guardrails-security.md) — Four guardrail boundaries, secret masking, and prompt-injection defense.
+- [docs/evaluation-plan.md](docs/evaluation-plan.md) — Ten seeded incidents, metrics, and unit/integration/security test suites.
 
-```bash
-python -m venv .venv
-```
-
-### Activate in Git Bash
-
-```bash
-source .venv/Scripts/activate
-```
-
-### Activate in PowerShell
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-## Dependency Installation
-
-Upgrade `pip` and install the essential development dependencies:
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-## Test Execution
-
-Run the test suite using `pytest`:
-
-```bash
-pytest
-```
-
-Or using the virtual environment Python directly:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest
-```
-
-## Code Quality Commands
-
-Run Ruff linting, formatting checks, and Mypy type checking:
-
-```bash
-ruff check .
-ruff format --check .
-mypy src tests
-```
-
-## Project Folder Structure
+## Repository Structure
 
 ```text
 pair-production-ai-incident-responder/
-├── src/
-│   └── pair/
-│       ├── __init__.py
-│       ├── agents/
-│       ├── api/
-│       ├── workflows/
-│       ├── rag/
-│       ├── mcp_servers/
-│       ├── a2a/
-│       ├── guardrails/
-│       ├── approval/
-│       ├── remediation/
-│       ├── postmortem/
-│       ├── audit/
-│       └── config/
-├── tests/
-│   ├── unit/
-│   │   └── test_project_setup.py
-│   ├── integration/
-│   ├── security/
-│   ├── evaluation/
-│   └── fixtures/
+├── configs/                    # Reserved for YAML/JSON service & threshold configs
 ├── data/
-│   ├── incidents/
-│   ├── logs/
-│   ├── metrics/
-│   ├── deployments/
-│   └── knowledge_base/
-│       ├── runbooks/
-│       ├── postmortems/
-│       └── service_ownership/
-├── configs/
-├── scripts/
-├── docs/
+│   ├── deployments/            # Reserved for simulated deployment seed data
+│   ├── incidents/              # Reserved for INC-001..INC-010 definitions
+│   ├── knowledge_base/
+│   │   ├── postmortems/        # Reserved for historical postmortems (RAG)
+│   │   ├── runbooks/           # Reserved for operational runbooks (RAG)
+│   │   └── service_ownership/  # Reserved for service ownership records (RAG)
+│   ├── logs/                   # Reserved for simulated telemetry logs
+│   └── metrics/                # Reserved for simulated time-series metrics
+├── docs/                       # 7 design docs + implementation-status.md
+├── scripts/                    # Reserved for seed, ingest, eval & demo scripts
+├── src/pair/
+│   ├── a2a/                    # A2A v1.0 Database Specialist client/server
+│   ├── agents/                 # Main PAIR Investigator agent & state
+│   ├── api/                    # FastAPI backend & Streamlit UI
+│   ├── approval/               # Deterministic SQLite approval gate
+│   ├── audit/                  # Masked append-only SQLite audit logger
+│   ├── config/                 # Settings, Pydantic schemas & DB bootstrap
+│   ├── guardrails/             # Input/RAG/tool/output guardrails & masking
+│   ├── mcp_servers/            # Read-only logs/metrics & gated deploy MCPs
+│   ├── postmortem/             # Draft Markdown/JSON postmortem generator
+│   ├── rag/                    # Ingestion, semver fallback & grading
+│   ├── remediation/            # Post-approval rollback & health verification
+│   └── workflows/              # LangGraph orchestration graph
+├── tests/
+│   ├── evaluation/             # Reserved for 10-incident benchmark suite
+│   ├── fixtures/               # Reserved for shared pytest fixtures
+│   ├── integration/            # Reserved for MCP/A2A/RAG/API integration tests
+│   ├── security/               # Reserved for negative & injection tests
+│   └── unit/                   # Unit tests (test_project_setup.py)
 ├── .env.example
 ├── .gitignore
+├── IMPLEMENTATION_PLAN.md
 ├── pyproject.toml
 ├── requirements.txt
 └── README.md
 ```
+
+## Setup Instructions
+
+Prerequisites: Windows 11, Python 3.13.9, Git.
+
+The primary workflow invokes the existing `.venv` executables directly (no shell activation required):
+
+```powershell
+# Create virtual environment (only if .venv does not already exist)
+python -m venv .venv
+
+# Install current baseline dependencies using the .venv interpreter directly
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+*Optional alternative (not required):* activate the virtual environment first in PowerShell (`.venv\Scripts\Activate.ps1`) or Git Bash (`source .venv/Scripts/activate`).
+
+## Testing & Code Quality
+
+Run checks directly using the `.venv` executables:
+
+```powershell
+# Run tests
+.venv\Scripts\python.exe -m pytest
+
+# Linting and formatting checks
+.venv\Scripts\ruff.exe check .
+.venv\Scripts\ruff.exe format --check .
+
+# Type checking
+.venv\Scripts\mypy.exe src tests
+```
+
+> **Note on Mypy on Windows:** When recording validation results, distinguish between **source-code/type-checking errors** and **Mypy failing to launch due to local Windows Application Control / execution policy**. If blocked from launching, report that environment restriction accurately rather than claiming Mypy passed — do not disable Windows security.
+
+## Current Status
+
+- **Phase 1 (Repository & Environment Setup):** Completed.
+- **Phase 2 (Architecture & Design Documentation):** Completed (final consistency audit complete).
+- **Phase 3 (Dependency Compatibility & Installation):** Not started.
+- **Application Implementation (Phases 4–12):** Not started.
+
+See [docs/implementation-status.md](docs/implementation-status.md) for verified progress and next steps.

@@ -19,7 +19,7 @@ flowchart LR
     H -->|Not Verified & Attempts == 3| N[INSUFFICIENT_EVIDENCE / Escalate]
     I --> J{Rollback Needed?}
     J -->|Yes| K[Deterministic Human Approval Gate]
-    K -->|Approved| L[Execute Simulated Rollback & Verify]
+    K -->|Approved| L[Atomic Rollback Transaction & Verify]
     K -->|Rejected / Expired| M[Generate Postmortem]
     J -->|No| M
     L --> M
@@ -54,8 +54,8 @@ flowchart LR
 1. **Alert Ingestion & Validation:** FastAPI receives the alert payload, validates it against a Pydantic schema, and runs input guardrails.
 2. **Incident Classification & Service Identification:** Extracts `service_name`, `environment`, `severity`, and symptom keywords.
 3. **Evidence Collection:** Calls `Logs & Metrics MCP` (`fetch_logs`, `query_metrics`, `get_service_health`) and `Deployment MCP` (`list_deploys`).
-4. **Knowledge Retrieval (Agentic RAG):** Queries ChromaDB for relevant runbooks, past postmortems, and service ownership. Grades relevance; rewrites query if weak.
-5. **Specialist DB Agent (A2A):** Triggered deterministically when DB indicators (e.g., `deadlock`, `connection_pool`, `slow_query`, `latency_db`) appear in logs/metrics.
+4. **Knowledge Retrieval (Agentic RAG):** Queries ChromaDB for relevant runbooks, past postmortems, and service ownership using three-tier semantic-version fallback (never relaxing `service`). Grades relevance; rewrites query if weak (max **2** rewrite attempts).
+5. **Specialist DB Agent (A2A):** Triggered deterministically when DB indicators (e.g., `deadlock`, `connection_pool`, `slow_query`, `latency_db`) appear in logs/metrics. Invokes the independent Database Specialist process via A2A v1.0 JSON-RPC `SendMessage` (with `A2A-Version: 1.0` header and 30-second timeout), never via an in-process function call.
 6. **Hypothesis Generation:** Synthesizes a structured hypothesis with cited evidence IDs.
 7. **Hypothesis Verification (Bounded Retry Loop):**
    - Verifies whether the hypothesis explains all observed symptoms and timestamps.
@@ -66,8 +66,9 @@ flowchart LR
 9. **Explicit Human Approval:**
    - **Deterministic Gate:** The LangGraph workflow interrupts at `AWAITING_APPROVAL`.
    - **Approval Record:** Stored in SQLite with `approval_id`, `incident_id`, `service`, `target_version`, `approved_action`, `approver_identity`, `decision`, `approval_timestamp`, `expiry_timestamp`, and `consumed`.
-   - **LLM Cannot Bypass:** The LLM can never create or approve its own authorization; `Deployment MCP` atomically validates and consumes the SQLite record.
-10. **Controlled Remediation Execution:** Executes simulated `rollback` via Deployment MCP.
+   - **Operator Allow-List:** `approver_identity` must match a **configurable allow-list** of authorized simulated operator identities; identities outside the allow-list are rejected (a non-empty identity alone never establishes authorization). This is an academic demonstration mechanism only, not production authentication.
+   - **LLM Cannot Bypass:** The LLM can never create or approve its own authorization; `Deployment MCP` atomically validates and consumes the SQLite record inside one `BEGIN IMMEDIATE` transaction (rolling back both if deployment update fails).
+10. **Controlled Remediation Execution:** Executes simulated `rollback` via Deployment MCP inside a single `BEGIN IMMEDIATE` SQLite transaction that atomically validates/consumes the approval record and updates the simulated `deployments` row.
 11. **Post-Remediation Verification:** Re-queries `get_service_health` and `query_metrics` to confirm recovery.
 12. **Postmortem Generation:** Produces a structured Markdown postmortem with timeline, root cause, cited evidence, and follow-up actions.
 13. **Audit Logging:** Every node entry/exit, tool call, and approval event is written to SQLite.
@@ -76,10 +77,10 @@ flowchart LR
 
 ## 4. Success, Failure, and Timeout Conditions
 
-- **Success Condition:** Root cause identified with >= 1 valid, traceable evidence citation (or explicit `INSUFFICIENT_EVIDENCE` when data is lacking) within **180 seconds (3 minutes)**.
+- **Success Condition:** Root cause identified with >= 1 valid, traceable evidence citation (or explicit `INSUFFICIENT_EVIDENCE` when data is lacking) within **180 seconds (3 minutes)** from alert ingestion to `DIAGNOSIS_READY` (excluding external human approval wait time).
 - **Failure Condition:** Unhandled tool/LLM exception after retries, or invalid state transition. Transitions to `FAILED` with error logged to SQLite.
 - **Timeout Handling:**
   - Per-MCP tool call timeout: **10 seconds**
   - Per-A2A task timeout: **30 seconds**
-  - **Overall investigation timeout:** **180 seconds** (hard wall-clock limit enforced across the entire investigation; always applies).
-  - Approval wait timeout: Configurable (e.g., **300 seconds** in demo mode; transitions to `POSTMORTEM` as `APPROVAL_TIMED_OUT` without executing rollback).
+  - **Investigation proposal timeout:** **180 seconds** (hard wall-clock limit from alert ingestion to `DIAGNOSIS_READY`). The investigation timer is paused/excluded while the workflow waits in `AWAITING_APPROVAL`.
+  - **Approval wait timeout:** Independent configurable timeout during `AWAITING_APPROVAL` (e.g., **300 seconds** in demo mode; transitions to `POSTMORTEM` as `APPROVAL_TIMED_OUT` without executing rollback).
