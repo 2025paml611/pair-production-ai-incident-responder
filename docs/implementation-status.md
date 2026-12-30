@@ -12,7 +12,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 8 Complete (Implemented on `feat/phase-8-agentic-rag` — Ready for Phase 5 / Phase 9) |
+| **Current Phase** | Phase 9 Complete (Implemented on `feat/phase-9-a2a-db-specialist` — Ready for Phase 5 / Phase 10) |
 | **Last Updated** | 2026-12-30 |
 
 ---
@@ -29,7 +29,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | Phase 6 | Guardrails, Secret Masking & Deterministic Approval Gate | **Completed** |
 | Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | **Completed** |
 | Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | **Completed** |
-| Phase 9 | Database Specialist Agent (A2A Protocol v1.0) | Not Started |
+| Phase 9 | Database Specialist Agent (A2A Protocol v1.0) | **Completed** |
 | Phase 10 | Main PAIR Agent, LangGraph Orchestration & Postmortem Generator | Not Started |
 | Phase 11 | FastAPI Backend & Streamlit Demo UI | Not Started |
 | Phase 12 | 10-Incident Evaluation, Final Hardening & Submission Package | Not Started |
@@ -88,6 +88,12 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Implemented `src/pair/rag/retriever.py` (three-tier fallback: Tier 1 exact match with max 2 query rewrites, Tier 2 newest-to-oldest same-service historical, Tier 3 unversioned/invalid supporting context, `NO_RELEVANT_KNOWLEDGE`) and `src/pair/rag/formatting.py`.
 - Added unit, integration, and injection-security tests in `tests/unit/test_rag_versioning.py`, `tests/integration/test_agentic_rag.py`, and `tests/security/test_rag_injection.py` (40/40 total tests passing).
 
+### Phase 9 – Database Specialist Agent (A2A Protocol v1.0)
+- Implemented `src/pair/a2a/agent_card.py` (`supportedInterfaces[]`, no legacy top-level `url`/`preferredTransport`/`protocolVersion`).
+- Implemented `src/pair/a2a/db_specialist.py` with its own standalone read-only `Logs & Metrics MCP` client (`fetch_logs`, `query_metrics`, `get_service_health`) and zero access to `Deployment MCP Server`.
+- Implemented `src/pair/a2a/server.py` (FastAPI JSON-RPC 2.0 server enforcing `A2A-Version: 1.0`, `SendMessage`, `GetTask`, `ListTasks`, `CancelTask`, `TASK_STATE_*`, `Part.data` with `mediaType`) and `src/pair/a2a/client.py` (30s timeout + `CancelTask` on timeout).
+- Added integration and least-privilege tests in `tests/integration/test_a2a_db_specialist.py` and `tests/security/test_a2a_least_privilege.py` (43/43 total tests passing).
+
 ---
 
 ## Pending Tasks
@@ -98,11 +104,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 
 ## Validation Evidence
 
-Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-8-agentic-rag`):
-- **`.venv\Scripts\python.exe -m pytest`:** `40 passed in 33.44s`.
+Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-9-a2a-db-specialist`):
+- **`.venv\Scripts\python.exe -m pytest`:** `43 passed in 18.20s`.
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
-- **`.venv\Scripts\ruff.exe format --check .`:** `54 files already formatted`.
-- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 43 source files`.
+- **`.venv\Scripts\ruff.exe format --check .`:** `60 files already formatted`.
+- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 49 source files`.
 - **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
 
 ---
