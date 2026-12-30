@@ -1,0 +1,13 @@
+{
+  "incident_id": "INC-007",
+  "service": "inventory-service",
+  "environment": "production",
+  "severity": "medium",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "version": "1.0.0",
+  "symptoms": [
+    "disk full",
+    "no space left on device"
+  ],
+  "expected_root_cause": "Disk full from unrotated logs"
+}

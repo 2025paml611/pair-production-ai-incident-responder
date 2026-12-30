@@ -1,0 +1,12 @@
+{
+  "incident_id": "INC-004",
+  "service": "payment-service",
+  "environment": "production",
+  "severity": "high",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "version": "1.4.0",
+  "symptoms": [
+    "downstream API timeout"
+  ],
+  "expected_root_cause": "Downstream third-party API timeout"
+}

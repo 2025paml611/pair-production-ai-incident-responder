@@ -1,0 +1,13 @@
+{
+  "incident_id": "INC-003",
+  "service": "checkout-service",
+  "environment": "production",
+  "severity": "high",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "version": "2.1.0",
+  "symptoms": [
+    "OOMKill",
+    "memory leak"
+  ],
+  "expected_root_cause": "Memory leak / OOMKill"
+}

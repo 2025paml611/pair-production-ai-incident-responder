@@ -1,0 +1,13 @@
+{
+  "incident_id": "INC-005",
+  "service": "auth-service",
+  "environment": "production",
+  "severity": "critical",
+  "timestamp": "2026-12-30T10:00:00Z",
+  "version": "1.2.0",
+  "symptoms": [
+    "TLS handshake failed",
+    "expired certificate"
+  ],
+  "expected_root_cause": "Expired TLS certificate"
+}

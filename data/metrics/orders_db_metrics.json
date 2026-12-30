@@ -1,0 +1,12 @@
+{
+  "service": "orders-service",
+  "metric_name": "db_connections_active",
+  "unit": "connections",
+  "series": [
+    {
+      "metric_id": "metric-db-conn-01",
+      "timestamp": "2026-12-30T10:05:00Z",
+      "value": 100.0
+    }
+  ]
+}

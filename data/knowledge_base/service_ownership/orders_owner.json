@@ -1,0 +1,6 @@
+{
+  "doc_id": "own-orders",
+  "service": "orders-service",
+  "version": "unversioned",
+  "owner": "team-orders@example.com"
+}

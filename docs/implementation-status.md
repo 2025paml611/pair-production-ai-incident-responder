@@ -12,7 +12,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 10 Complete (Implemented on `feat/phase-10-langgraph-orchestration` — Ready for Phase 5 / Phase 11) |
+| **Current Phase** | Phase 5 Complete (Phases 1–10 Implemented on `feat/phase-5-seed-data-and-kb` — Ready for Phase 11) |
 | **Last Updated** | 2026-12-30 |
 
 ---
@@ -25,7 +25,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | Phase 2 | Architecture, Protocol, Security & Evaluation Design Documentation | **Completed (Final Consistency Audit Complete)** |
 | Phase 3 | Dependency Compatibility Verification and Installation | **Completed** |
 | Phase 4 | Core Data Models, Configuration & SQLite Persistence Foundation | **Completed** |
-| Phase 5 | Seeded Incident Dataset, Telemetry & Knowledge Base Creation | Not Started |
+| Phase 5 | Seeded Incident Dataset, Telemetry & Knowledge Base Creation | **Completed** |
 | Phase 6 | Guardrails, Secret Masking & Deterministic Approval Gate | **Completed** |
 | Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | **Completed** |
 | Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | **Completed** |
@@ -100,6 +100,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Implemented `src/pair/postmortem/generator.py` (structured `PostmortemReport` + Markdown rendering).
 - Added workflow limit, postmortem, and end-to-end tests in `tests/unit/test_workflow_limits.py`, `tests/unit/test_postmortem.py`, and `tests/integration/test_end_to_end_workflow.py` (49/49 total tests passing).
 
+### Phase 5 – Seeded Incident Dataset, Telemetry & Knowledge Base Creation
+- Created all 10 seeded incidents (`data/incidents/INC-001.json`–`INC-010.json`), simulated logs (`data/logs/seeded_logs.json`), metrics (`data/metrics/orders_db_metrics.json`), deployments (`data/deployments/deployments.json`), and versioned knowledge base files (`runbooks/`, `postmortems/`, `service_ownership/`).
+- Implemented `scripts/seed_database.py` for idempotent SQLite `deployments` seeding.
+- Added validation tests in `tests/unit/test_seed_data.py` (52/52 total tests passing).
+
 ---
 
 ## Pending Tasks
@@ -110,11 +115,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 
 ## Validation Evidence
 
-Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-10-langgraph-orchestration`):
-- **`.venv\Scripts\python.exe -m pytest`:** `49 passed in 22.22s`.
+Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-5-seed-data-and-kb`):
+- **`.venv\Scripts\python.exe -m pytest`:** `52 passed in 17.78s`.
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
-- **`.venv\Scripts\ruff.exe format --check .`:** `67 files already formatted`.
-- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 56 source files`.
+- **`.venv\Scripts\ruff.exe format --check .`:** `72 files already formatted`.
+- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 57 source files`.
 - **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
 
 ---
