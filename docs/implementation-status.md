@@ -12,7 +12,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 6 Complete (Implemented on `feat/phase-6-guardrails-and-approval` — Ready for Phase 5 / Phase 7) |
+| **Current Phase** | Phase 7 Complete (Implemented on `feat/phase-7-mcp-servers` — Ready for Phase 5 / Phase 8 / Phase 9) |
 | **Last Updated** | 2026-12-30 |
 
 ---
@@ -27,7 +27,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | Phase 4 | Core Data Models, Configuration & SQLite Persistence Foundation | **Completed** |
 | Phase 5 | Seeded Incident Dataset, Telemetry & Knowledge Base Creation | Not Started |
 | Phase 6 | Guardrails, Secret Masking & Deterministic Approval Gate | **Completed** |
-| Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | Not Started |
+| Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | **Completed** |
 | Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | Not Started |
 | Phase 9 | Database Specialist Agent (A2A Protocol v1.0) | Not Started |
 | Phase 10 | Main PAIR Agent, LangGraph Orchestration & Postmortem Generator | Not Started |
@@ -76,6 +76,12 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Implemented `src/pair/approval/gate.py` with configurable demo operator allow-list, academic-demo-only boundary, and atomic `BEGIN IMMEDIATE` SQLite approval consumption + deployment update.
 - Added unit and negative security tests in `tests/unit/test_guardrails.py`, `tests/unit/test_approval_gate.py`, and `tests/security/test_approval_security.py` (31/31 total tests passing).
 
+### Phase 7 – MCP Servers (Read/Write Separation) & Client Integration
+- Implemented `src/pair/mcp_servers/logs_metrics_server.py` (strictly read-only `fetch_logs`, `query_metrics`, `get_service_health` over `stdio` using `MCPServer`).
+- Implemented `src/pair/mcp_servers/deployment_server.py` (read-only `list_deploys` + approval-gated `rollback` executing atomic `BEGIN IMMEDIATE` SQLite transaction).
+- Implemented `src/pair/mcp_servers/client.py` (`MCPClientWrapper` with tool allow-list enforcement, 10s timeout, max 2 transient retries, and masked audit logging) and `src/pair/remediation/executor.py`.
+- Added integration and security boundary tests in `tests/integration/test_mcp_servers.py` and `tests/security/test_mcp_boundaries.py` (35/35 total tests passing).
+
 ---
 
 ## Pending Tasks
@@ -86,11 +92,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 
 ## Validation Evidence
 
-Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-6-guardrails-and-approval`):
-- **`.venv\Scripts\python.exe -m pytest`:** `31 passed in 7.84s`.
+Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-7-mcp-servers`):
+- **`.venv\Scripts\python.exe -m pytest`:** `35 passed in 20.58s`.
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
-- **`.venv\Scripts\ruff.exe format --check .`:** `40 files already formatted`.
-- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 30 source files`.
+- **`.venv\Scripts\ruff.exe format --check .`:** `46 files already formatted`.
+- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 36 source files`.
 - **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
 
 ---
