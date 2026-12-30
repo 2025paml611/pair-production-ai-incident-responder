@@ -12,7 +12,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 4 Complete (Phases 3 & 4 Implemented on `feat/phase-3-4-deps-and-core` — Ready for Phase 5) |
+| **Current Phase** | Phase 6 Complete (Implemented on `feat/phase-6-guardrails-and-approval` — Ready for Phase 5 / Phase 7) |
 | **Last Updated** | 2026-12-30 |
 
 ---
@@ -26,7 +26,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | Phase 3 | Dependency Compatibility Verification and Installation | **Completed** |
 | Phase 4 | Core Data Models, Configuration & SQLite Persistence Foundation | **Completed** |
 | Phase 5 | Seeded Incident Dataset, Telemetry & Knowledge Base Creation | Not Started |
-| Phase 6 | Guardrails, Secret Masking & Deterministic Approval Gate | Not Started |
+| Phase 6 | Guardrails, Secret Masking & Deterministic Approval Gate | **Completed** |
 | Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | Not Started |
 | Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | Not Started |
 | Phase 9 | Database Specialist Agent (A2A Protocol v1.0) | Not Started |
@@ -71,6 +71,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Implemented `src/pair/audit/logger.py` append-only SQLite audit logger with mandatory secret masking before persistence.
 - Added unit tests in `tests/unit/test_config_schemas.py` and `tests/unit/test_audit_logger.py`.
 
+### Phase 6 – Guardrails, Secret Masking & Deterministic Approval Gate
+- Implemented `src/pair/guardrails/masking.py`, `src/pair/guardrails/injection.py`, and `src/pair/guardrails/validators.py` (refactored `src/pair/audit/logger.py` to reuse `masking.py`).
+- Implemented `src/pair/approval/gate.py` with configurable demo operator allow-list, academic-demo-only boundary, and atomic `BEGIN IMMEDIATE` SQLite approval consumption + deployment update.
+- Added unit and negative security tests in `tests/unit/test_guardrails.py`, `tests/unit/test_approval_gate.py`, and `tests/security/test_approval_security.py` (31/31 total tests passing).
+
 ---
 
 ## Pending Tasks
@@ -81,11 +86,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 
 ## Validation Evidence
 
-Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-3-4-deps-and-core`):
-- **`.venv\Scripts\python.exe -m pip check`:** `No broken requirements found.`
-- **`.venv\Scripts\python.exe -m pytest`:** `21 passed in 20.82s`.
+Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-6-guardrails-and-approval`):
+- **`.venv\Scripts\python.exe -m pytest`:** `31 passed in 7.84s`.
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
-- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 23 source files`.
+- **`.venv\Scripts\ruff.exe format --check .`:** `40 files already formatted`.
+- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 30 source files`.
 - **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
 
 ---
