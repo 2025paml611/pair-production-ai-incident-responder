@@ -1,0 +1,22 @@
+allowed_services:
+  - auth-service
+  - checkout-service
+  - inventory-service
+  - notification-service
+  - orders-service
+  - payment-service
+
+# Academic demonstration only (not production authentication)
+authorized_demo_operators:
+  - demo-oncall-1
+  - demo-sre-lead
+
+thresholds:
+  mcp_tool_timeout_seconds: 10
+  a2a_task_timeout_seconds: 30
+  investigation_proposal_timeout_seconds: 180
+  approval_wait_timeout_seconds: 300
+  max_verification_attempts: 3
+  max_tool_retries: 2
+  max_rag_query_rewrites: 2
+  max_log_fetch_limit: 500

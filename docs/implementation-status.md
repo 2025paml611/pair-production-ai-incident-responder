@@ -12,7 +12,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 2 (Final Documentation Consistency Audit Complete — Ready for Phase 3) |
+| **Current Phase** | Phase 4 Complete (Phases 3 & 4 Implemented on `feat/phase-3-4-deps-and-core` — Ready for Phase 5) |
 | **Last Updated** | 2026-12-30 |
 
 ---
@@ -23,8 +23,8 @@ This document tracks **actual verified progress** separately from the roadmap in
 |---|---|---|
 | Phase 1 | Repository Initialization and Development Environment Setup | **Completed** |
 | Phase 2 | Architecture, Protocol, Security & Evaluation Design Documentation | **Completed (Final Consistency Audit Complete)** |
-| Phase 3 | Dependency Compatibility Verification and Installation | Not Started |
-| Phase 4 | Core Data Models, Configuration & SQLite Persistence Foundation | Not Started |
+| Phase 3 | Dependency Compatibility Verification and Installation | **Completed** |
+| Phase 4 | Core Data Models, Configuration & SQLite Persistence Foundation | **Completed** |
 | Phase 5 | Seeded Incident Dataset, Telemetry & Knowledge Base Creation | Not Started |
 | Phase 6 | Guardrails, Secret Masking & Deterministic Approval Gate | Not Started |
 | Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | Not Started |
@@ -60,25 +60,33 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Updated [README.md](../README.md) with overview, architecture, documentation links, setup/testing instructions, and current status.
 - Audited folder structure: verified all empty directories are intentionally reserved for planned components.
 
+### Phase 3 – Dependency Compatibility Verification and Installation
+- Verified Python `3.13.9` compatibility and installed `langgraph==1.3.6`, `google-genai==3.12.0`, `chromadb==1.5.9`, `mcp==2.4.1`, `a2a-sdk==1.4.1`, `fastapi==0.170.7`, `uvicorn==0.58.0`, `streamlit==1.69.0`, `httpx==0.29.0`, `semantic-version==2.10.0`, and `pyyaml==6.0.5`.
+- Updated `pyproject.toml`, `requirements.txt`, and generated `requirements-lock.txt`; `pip check` reported `No broken requirements found.`
+- Added import smoke tests in `tests/unit/test_dependencies.py` (13/13 passing).
+
+### Phase 4 – Core Data Models, Configuration & SQLite Persistence Foundation
+- Created `configs/services.yaml` with `allowed_services`, `authorized_demo_operators` allow-list, and timeout/retry thresholds.
+- Implemented `src/pair/config/settings.py`, `src/pair/config/schemas.py`, and `src/pair/config/database.py` (`approvals`, `deployments`, `audit_logs` tables).
+- Implemented `src/pair/audit/logger.py` append-only SQLite audit logger with mandatory secret masking before persistence.
+- Added unit tests in `tests/unit/test_config_schemas.py` and `tests/unit/test_audit_logger.py`.
+
 ---
 
 ## Pending Tasks
 
-- **Phase 3:** Verify Python 3.13.9 compatibility for `langgraph`, `google-genai`, `chromadb`, `mcp`, `a2a-sdk`, `fastapi`, `uvicorn`, `streamlit`, `httpx`, `semantic-version`, and `pyyaml`; install and lock in `requirements-lock.txt`.
-- **Phases 4–12:** Application implementation, seeded data, MCP servers, Agentic RAG, A2A DB Specialist, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (**not started**).
+- **Phases 5–12:** Seeded incident dataset & KB, guardrails & approval gate, MCP servers, Agentic RAG, A2A DB Specialist, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (**not started**).
 
 ---
 
 ## Validation Evidence
 
-Actual baseline checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`):
-- **Baseline dependencies installed:** `pydantic==2.14.4`, `python-dotenv==1.2.5`, `pytest==9.2.0`, `pytest-cov==7.1.0`, `ruff==0.17.8`, `mypy==2.5.0`.
-- **`.venv\Scripts\python.exe -m pytest`:** `3 passed in 0.13s`.
+Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-3-4-deps-and-core`):
+- **`.venv\Scripts\python.exe -m pip check`:** `No broken requirements found.`
+- **`.venv\Scripts\python.exe -m pytest`:** `21 passed in 20.82s`.
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
-- **`.venv\Scripts\ruff.exe format --check .`:** `26 files already formatted`.
-- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 16 source files`.
-- **Not yet installed or verified:** Planned AI/protocol packages (`langgraph`, `chromadb`, `google-genai`, `mcp`, `a2a-sdk`, `fastapi`, `uvicorn`, `streamlit`, `httpx`, `semantic-version`, `pyyaml`) are pending Phase 3.
-- **Not yet implemented:** Application code, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 4–12).
+- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 23 source files`.
+- **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
 
 ---
 
