@@ -12,7 +12,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 7 Complete (Implemented on `feat/phase-7-mcp-servers` — Ready for Phase 5 / Phase 8 / Phase 9) |
+| **Current Phase** | Phase 8 Complete (Implemented on `feat/phase-8-agentic-rag` — Ready for Phase 5 / Phase 9) |
 | **Last Updated** | 2026-12-30 |
 
 ---
@@ -28,7 +28,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | Phase 5 | Seeded Incident Dataset, Telemetry & Knowledge Base Creation | Not Started |
 | Phase 6 | Guardrails, Secret Masking & Deterministic Approval Gate | **Completed** |
 | Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | **Completed** |
-| Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | Not Started |
+| Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | **Completed** |
 | Phase 9 | Database Specialist Agent (A2A Protocol v1.0) | Not Started |
 | Phase 10 | Main PAIR Agent, LangGraph Orchestration & Postmortem Generator | Not Started |
 | Phase 11 | FastAPI Backend & Streamlit Demo UI | Not Started |
@@ -82,6 +82,12 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Implemented `src/pair/mcp_servers/client.py` (`MCPClientWrapper` with tool allow-list enforcement, 10s timeout, max 2 transient retries, and masked audit logging) and `src/pair/remediation/executor.py`.
 - Added integration and security boundary tests in `tests/integration/test_mcp_servers.py` and `tests/security/test_mcp_boundaries.py` (35/35 total tests passing).
 
+### Phase 8 – Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading)
+- Implemented `src/pair/rag/versioning.py` using strict SemVer 2.0.0 parsing (`semantic_version.Version`, rejecting PEP 440-only/unversioned strings).
+- Implemented `src/pair/rag/ingestion.py` and `scripts/ingest_kb.py` for secret-masked KB chunking and ChromaDB indexing.
+- Implemented `src/pair/rag/retriever.py` (three-tier fallback: Tier 1 exact match with max 2 query rewrites, Tier 2 newest-to-oldest same-service historical, Tier 3 unversioned/invalid supporting context, `NO_RELEVANT_KNOWLEDGE`) and `src/pair/rag/formatting.py`.
+- Added unit, integration, and injection-security tests in `tests/unit/test_rag_versioning.py`, `tests/integration/test_agentic_rag.py`, and `tests/security/test_rag_injection.py` (40/40 total tests passing).
+
 ---
 
 ## Pending Tasks
@@ -92,11 +98,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 
 ## Validation Evidence
 
-Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-7-mcp-servers`):
-- **`.venv\Scripts\python.exe -m pytest`:** `35 passed in 20.58s`.
+Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-8-agentic-rag`):
+- **`.venv\Scripts\python.exe -m pytest`:** `40 passed in 33.44s`.
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
-- **`.venv\Scripts\ruff.exe format --check .`:** `46 files already formatted`.
-- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 36 source files`.
+- **`.venv\Scripts\ruff.exe format --check .`:** `54 files already formatted`.
+- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 43 source files`.
 - **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
 
 ---
