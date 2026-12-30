@@ -12,7 +12,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 9 Complete (Implemented on `feat/phase-9-a2a-db-specialist` — Ready for Phase 5 / Phase 10) |
+| **Current Phase** | Phase 10 Complete (Implemented on `feat/phase-10-langgraph-orchestration` — Ready for Phase 5 / Phase 11) |
 | **Last Updated** | 2026-12-30 |
 
 ---
@@ -30,7 +30,7 @@ This document tracks **actual verified progress** separately from the roadmap in
 | Phase 7 | MCP Servers (Read/Write Separation) & Client Integration | **Completed** |
 | Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | **Completed** |
 | Phase 9 | Database Specialist Agent (A2A Protocol v1.0) | **Completed** |
-| Phase 10 | Main PAIR Agent, LangGraph Orchestration & Postmortem Generator | Not Started |
+| Phase 10 | Main PAIR Agent, LangGraph Orchestration & Postmortem Generator | **Completed** |
 | Phase 11 | FastAPI Backend & Streamlit Demo UI | Not Started |
 | Phase 12 | 10-Incident Evaluation, Final Hardening & Submission Package | Not Started |
 
@@ -94,6 +94,12 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Implemented `src/pair/a2a/server.py` (FastAPI JSON-RPC 2.0 server enforcing `A2A-Version: 1.0`, `SendMessage`, `GetTask`, `ListTasks`, `CancelTask`, `TASK_STATE_*`, `Part.data` with `mediaType`) and `src/pair/a2a/client.py` (30s timeout + `CancelTask` on timeout).
 - Added integration and least-privilege tests in `tests/integration/test_a2a_db_specialist.py` and `tests/security/test_a2a_least_privilege.py` (43/43 total tests passing).
 
+### Phase 10 – Main PAIR Agent, LangGraph Orchestration & Postmortem Generator
+- Implemented `src/pair/agents/state.py` (`IncidentState`) and `src/pair/agents/investigator.py` (deterministic DB specialist routing, hypothesis synthesis, verification, and output-guardrail validation).
+- Implemented `src/pair/workflows/incident_graph.py` (`StateGraph` with `MemorySaver` HITL interrupt at `awaiting_approval`, max 3 verification attempts, and 180s proposal timeout).
+- Implemented `src/pair/postmortem/generator.py` (structured `PostmortemReport` + Markdown rendering).
+- Added workflow limit, postmortem, and end-to-end tests in `tests/unit/test_workflow_limits.py`, `tests/unit/test_postmortem.py`, and `tests/integration/test_end_to_end_workflow.py` (49/49 total tests passing).
+
 ---
 
 ## Pending Tasks
@@ -104,11 +110,11 @@ This document tracks **actual verified progress** separately from the roadmap in
 
 ## Validation Evidence
 
-Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-9-a2a-db-specialist`):
-- **`.venv\Scripts\python.exe -m pytest`:** `43 passed in 18.20s`.
+Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responder` on 2026-12-30 (Python `3.13.9`, branch `feat/phase-10-langgraph-orchestration`):
+- **`.venv\Scripts\python.exe -m pytest`:** `49 passed in 22.22s`.
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
-- **`.venv\Scripts\ruff.exe format --check .`:** `60 files already formatted`.
-- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 49 source files`.
+- **`.venv\Scripts\ruff.exe format --check .`:** `67 files already formatted`.
+- **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 56 source files`.
 - **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
 
 ---
