@@ -12,8 +12,8 @@ This document tracks **actual verified progress** separately from the roadmap in
 | **Repository** | `D:\BITS-Projects\pair-production-ai-incident-responder` |
 | **Git Branch** | `main` |
 | **Python Version** | `3.13.9` |
-| **Current Phase** | Phase 5 Complete (Phases 1–10 Implemented on `feat/phase-5-seed-data-and-kb` — Ready for Phase 11) |
-| **Last Updated** | 2026-12-30 |
+| **Current Phase** | Phases 1–12 Implemented (Phase 11 & 12 awaiting full `.venv` test/eval execution) |
+| **Last Updated** | 2027-01-01 |
 
 ---
 
@@ -31,8 +31,8 @@ This document tracks **actual verified progress** separately from the roadmap in
 | Phase 8 | Agentic RAG Subsystem (Three-Tier Semver Fallback & Grading) | **Completed** |
 | Phase 9 | Database Specialist Agent (A2A Protocol v1.0) | **Completed** |
 | Phase 10 | Main PAIR Agent, LangGraph Orchestration & Postmortem Generator | **Completed** |
-| Phase 11 | FastAPI Backend & Streamlit Demo UI | Not Started |
-| Phase 12 | 10-Incident Evaluation, Final Hardening & Submission Package | Not Started |
+| Phase 11 | FastAPI Backend & Streamlit Demo UI | **Implemented (Verification Pending `.venv`)** |
+| Phase 12 | 10-Incident Evaluation, Final Hardening & Submission Package | **Implemented (Verification Pending `.venv`)** |
 
 ---
 
@@ -105,11 +105,22 @@ This document tracks **actual verified progress** separately from the roadmap in
 - Implemented `scripts/seed_database.py` for idempotent SQLite `deployments` seeding.
 - Added validation tests in `tests/unit/test_seed_data.py` (52/52 total tests passing).
 
+### Phase 11 – FastAPI Backend & Streamlit Demo UI
+- Implemented `src/pair/api/service.py` (`IncidentService`) coordinating alert guardrails, secret-masked log/metric/deploy collection, three-tier SemVer Agentic RAG retrieval, conditional A2A v1.0 JSON-RPC delegation, LangGraph HITL pause/resume, atomic SQLite approval validation/consumption, postmortem generation, and masked SQLite audit retrieval.
+- Implemented `src/pair/api/routes.py` and `src/pair/api/main.py` exposing `GET /health`, `GET /incidents`, `GET /incidents/seeded`, `POST /incidents`, `GET /incidents/{id}`, `POST /incidents/{id}/approval`, `GET /incidents/{id}/postmortem`, and `GET /incidents/{id}/audit`.
+- Implemented `src/pair/api/ui.py` (Streamlit dashboard with quick-load `INC-001`..`INC-010`, evidence/RAG tier view, A2A findings, simulated operator approval controls with academic-demo-only disclaimer, postmortem viewer, and masked audit table).
+- Implemented `scripts/run_demo.py` to seed SQLite, optionally ingest ChromaDB, and launch A2A, FastAPI, and Streamlit locally.
+- Added integration & security tests in `tests/integration/test_api_endpoints.py`.
+
+### Phase 12 – 10-Incident Evaluation, Final Hardening & Submission Package
+- Implemented `scripts/run_evaluation.py` executing `INC-001` through `INC-010` end-to-end (with in-process ASGI A2A transport or `--a2a-url` for live server evaluation), checking root-cause accuracy, citation validity, `<= 180s` proposal latency, guardrail flags, secret masking, and approval-gate integrity, and rendering a Markdown report (`docs/evaluation-report.md`).
+- Added automated evaluation test suite in `tests/evaluation/test_ten_incidents.py` (and `tests/evaluation/__init__.py`).
+
 ---
 
 ## Pending Tasks
 
-- **Phases 5–12:** Seeded incident dataset & KB, guardrails & approval gate, MCP servers, Agentic RAG, A2A DB Specialist, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (**not started**).
+- Run the full verification suite (`pytest --cov=pair`, `ruff check .`, `ruff format --check .`, `mypy src tests`, and `python -m scripts.run_evaluation`) inside the Python `3.13.9` `.venv` with `requirements.txt` installed, then update this status file with the verified outputs and mark Phases 11 and 12 **Completed**.
 
 ---
 
@@ -120,7 +131,10 @@ Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responde
 - **`.venv\Scripts\ruff.exe check .`:** `All checks passed!`
 - **`.venv\Scripts\ruff.exe format --check .`:** `72 files already formatted`.
 - **`.venv\Scripts\mypy.exe src tests`:** `Success: no issues found in 57 source files`.
-- **Not yet implemented:** Seeded data/KB, guardrails/approval gate, MCP servers, A2A services, Agentic RAG, LangGraph workflow, FastAPI/Streamlit UI, and 10-incident evaluation benchmark (Phases 5–12).
+
+Additional static checks executed on 2027-01-01 (macOS host Python `3.14.4`, without project `.venv` installed):
+- `py_compile`, `ast.parse`, unused-import check, and `<= 100` char line-length check passed on all 9 new Phase 11–12 files.
+- **Not run in this environment:** `pytest`, `ruff`, `mypy`, and `scripts/run_evaluation.py` (project dependencies `fastapi`, `streamlit`, `langgraph`, `chromadb`, `mcp`, `a2a-sdk`, `semantic-version`, `pytest`, `ruff`, `mypy` are not installed on the macOS host).
 
 ---
 
@@ -146,4 +160,4 @@ Actual checks executed in `D:\BITS-Projects\pair-production-ai-incident-responde
 
 ## Next Recommended Action
 
-Begin **Phase 3 (Dependency Compatibility Verification and Installation)** inside `D:\BITS-Projects\pair-production-ai-incident-responder` after explicit user confirmation.
+Run the full test, quality, and 10-incident evaluation commands inside the Python `3.13.9` `.venv`, review the generated `docs/evaluation-report.md`, and complete the live demo walkthrough from [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) Section F.
