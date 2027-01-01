@@ -113,9 +113,8 @@ Run checks directly using the `.venv` executables:
 
 ## Current Status
 
-- **Phase 1 (Repository & Environment Setup):** Completed.
-- **Phase 2 (Architecture & Design Documentation):** Completed (final consistency audit complete).
-- **Phase 3 (Dependency Compatibility & Installation):** Not started.
-- **Application Implementation (Phases 4–12):** Not started.
+- **Phases 1–10:** Completed (52/52 tests, Ruff, and Mypy passing on Python `3.13.9`).
+- **Phase 11 (FastAPI Backend & Streamlit Demo UI):** Implemented (`src/pair/api/`, `scripts/run_demo.py`, `tests/integration/test_api_endpoints.py`); awaiting full `.venv` test execution.
+- **Phase 12 (10-Incident Evaluation & Submission):** Implemented (`scripts/run_evaluation.py`, `tests/evaluation/test_ten_incidents.py`); awaiting full `.venv` test & benchmark execution.
 
 See [docs/implementation-status.md](docs/implementation-status.md) for verified progress and next steps.
